@@ -1298,7 +1298,6 @@ function write(o) {
     const prev = G.written[o.id];
     const body = openTask("Written response", `
       <p class="wprompt">${o.prompt}</p>
-      <div class="wcheck"><b>Before you write, check off:</b>${o.checklist.map((c, i) => `<label><input type="checkbox" data-c="${i}"> ${c}</label>`).join("")}</div>
       ${o.bank ? `<div class="wbank"><b>Word bank</b>${o.bank.map((w) => `<button class="chip" data-w="${esc(w)}">${w}</button>`).join("")}</div>` : ""}
       <div class="wbox"><div class="starter">${o.starter}</div><textarea id="wText" spellcheck="true" placeholder="finish the sentence in your own words…"></textarea></div>
       <div class="wmeta"><span id="wCount">0 words</span><span>Use a complete sentence. Your teacher reads this one.</span></div>
@@ -1313,16 +1312,15 @@ function write(o) {
     let locked = false;
     sub.onclick = () => {
       if (locked) { closeTask(); res(); return; }
-      const n = count(), boxes = [...body.querySelectorAll("[data-c]")];
+      const n = count();
       if (n < (o.minWords || 5)) { feedback(body.querySelector("#wHint"), `Finish the sentence with at least ${o.minWords || 5} words.`); SND.wrong(); return; }
-      if (boxes.some((b) => !b.checked)) { feedback(body.querySelector("#wHint"), "Reread your answer and check off every box in the checklist first."); SND.wrong(); return; }
       locked = true; ta.readOnly = true; body.querySelector("#wHint").hidden = true;
       G.written[o.id] = { starter: o.starter.replace(/<[^>]+>/g, ""), text: ta.value.trim() };
       record(o.id, 1, G.written[o.id].starter + " " + G.written[o.id].text);
       const m = body.querySelector("#wModel"); m.innerHTML = `<b>Locked in!</b> Compare with a strong answer: <i>${o.model}</i>`; m.hidden = false;
       sub.innerHTML = "Continue &#9656;"; SND.correct();
     };
-    if (window.__auto) setTimeout(() => { ta.value = "this is a longer test answer written by the automatic tester so it passes the word minimum"; body.querySelectorAll("[data-c]").forEach((b) => (b.checked = true)); sub.onclick(); setTimeout(() => sub.onclick(), window.__autoDelay || 30); }, window.__autoDelay || 30);
+    if (window.__auto) setTimeout(() => { ta.value = "this is a longer test answer written by the automatic tester so it passes the word minimum"; sub.onclick(); setTimeout(() => sub.onclick(), window.__autoDelay || 30); }, window.__autoDelay || 30);
   });
 }
 
